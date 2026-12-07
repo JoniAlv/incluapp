@@ -1,0 +1,17 @@
+{
+  "name": "incluapp-backend",
+  "version": "1.0.0",
+  "description": "API REST de IncluApp: Express + SQLite + Gemini",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=22.13.0" },
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "latest",
+    "dotenv": "latest",
+    "express": "latest"
+  }
+}

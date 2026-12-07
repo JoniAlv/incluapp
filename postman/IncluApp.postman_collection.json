@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "IncluApp - Práctica 8",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }],
+  "item": [
+    {
+      "name": "1. Estado API (GET /api/health)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.test('estado activo', () => pm.expect(pm.response.json().estado).to.eql('activo'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "2. Validación - descripción corta (POST)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+        "pm.test('incluye mensaje de error', () => pm.expect(pm.response.json()).to.have.property('error'));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"descripcion\": \"corta\",\n  \"ubicacion\": \"Campus UVM\"\n}" },
+        "url": "{{baseUrl}}/api/incidencias"
+      }
+    },
+    {
+      "name": "3. Alta de reporte (POST)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+        "const j = pm.response.json();",
+        "pm.test('incluye id y análisis IA', () => { pm.expect(j.id).to.be.a('number'); pm.expect(j.analisis_ia).to.be.a('string').and.not.empty; });",
+        "pm.collectionVariables.set('ultimoId', j.id);"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"descripcion\": \"La rampa de acceso a la biblioteca está bloqueada por objetos.\",\n  \"ubicacion\": \"Campus UVM\"\n}" },
+        "url": "{{baseUrl}}/api/incidencias"
+      }
+    },
+    {
+      "name": "3b. Segundo reporte (POST)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"descripcion\": \"No hay señalización con braille en el elevador del edificio principal.\",\n  \"ubicacion\": \"Edificio principal\"\n}" },
+        "url": "{{baseUrl}}/api/incidencias"
+      }
+    },
+    {
+      "name": "4. Consultar reportes (GET)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+        "pm.test('es un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/incidencias" }
+    },
+    {
+      "name": "Extra: Consultar por id (GET)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/incidencias/{{ultimoId}}" }
+    },
+    {
+      "name": "Extra: Eliminar reporte (DELETE)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/incidencias/{{ultimoId}}" }
+    }
+  ]
+}
